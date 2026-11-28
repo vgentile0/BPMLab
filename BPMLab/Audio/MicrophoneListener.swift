@@ -1,26 +1,26 @@
 import AVFoundation
 
-/// Cattura l'audio del microfono con AVAudioEngine e lo passa al `BPMAnalyzer`
-/// su una coda seriale dedicata. Le letture arrivano sul main thread.
+/// Captures microphone audio with AVAudioEngine and hands it to the `BPMAnalyzer`
+/// on a dedicated serial queue. Readings are delivered on the main thread.
 final class MicrophoneListener: @unchecked Sendable {
     enum ListenerError: LocalizedError {
         case noInput
 
         var errorDescription: String? {
             switch self {
-            case .noInput: return "Nessun microfono disponibile."
+            case .noInput: return "No microphone available."
             }
         }
     }
 
-    /// Chiamato sul main thread a ogni blocco analizzato.
+    /// Called on the main thread for every analysed block.
     var onReading: ((BPMReading) -> Void)?
-    /// Chiamato sul main thread se l'audio viene interrotto (chiamata, cambio dispositivo…).
+    /// Called on the main thread if audio is interrupted (phone call, device change…).
     var onInterruption: (() -> Void)?
 
     private let engine = AVAudioEngine()
     private let queue = DispatchQueue(label: "bpmlab.analysis", qos: .userInitiated)
-    private var analyzer: BPMAnalyzer?          // usato solo su `queue`
+    private var analyzer: BPMAnalyzer?          // only used on `queue`
     private var observers: [NSObjectProtocol] = []
     private var currentRange: TempoRange = .standard
     private(set) var isRunning = false
@@ -43,8 +43,8 @@ final class MicrophoneListener: @unchecked Sendable {
         currentRange = range
 
         let session = AVAudioSession.sharedInstance()
-        // .measurement disattiva AGC e filtri vocali; .mixWithOthers lascia suonare
-        // eventuali altre app (es. la traccia riprodotta dallo stesso telefono).
+        // .measurement disables AGC and voice processing; .mixWithOthers lets other
+        // apps keep playing (e.g. a track playing on the same phone).
         try session.setCategory(.playAndRecord, mode: .measurement,
                                 options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP])
         try session.setActive(true)
@@ -123,7 +123,7 @@ final class MicrophoneListener: @unchecked Sendable {
         onInterruption?()
     }
 
-    /// Cambio di dispositivo audio (cuffie, Bluetooth…): riparte con il nuovo formato.
+    /// Audio device change (headphones, Bluetooth…): restart with the new format.
     private func restartAfterConfigurationChange() {
         guard isRunning else { return }
         stop()

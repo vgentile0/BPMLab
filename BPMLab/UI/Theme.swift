@@ -4,9 +4,9 @@ enum Theme {
     static let background = Color(red: 0.04, green: 0.04, blue: 0.05)
     static let panel = Color.white.opacity(0.06)
     static let panelStroke = Color.white.opacity(0.08)
-    /// Rosso "LED" dei giradischi.
+    /// Turntable "LED" red.
     static let led = Color(red: 1.0, green: 0.27, blue: 0.2)
-    /// Verde della spia quartz lock.
+    /// Quartz-lock indicator green.
     static let lock = Color(red: 0.25, green: 0.9, blue: 0.45)
     static let amber = Color(red: 1.0, green: 0.72, blue: 0.25)
 
@@ -16,12 +16,12 @@ enum Theme {
 }
 
 enum Format {
-    /// Numeri con il punto decimale, come sui display delle console.
+    /// Numbers with a decimal point, as on DJ gear displays.
     static func number(_ value: Double, decimals: Int) -> String {
         String(format: "%.\(decimals)f", value)
     }
 
-    /// Fino a due decimali, senza zeri finali: 124, 126.5, 123.75.
+    /// Up to two decimals, without trailing zeros: 124, 126.5, 123.75.
     static func compact(_ value: Double) -> String {
         var text = String(format: "%.2f", value)
         while text.hasSuffix("0") { text.removeLast() }

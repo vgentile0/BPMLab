@@ -1,10 +1,10 @@
 import Foundation
 
-/// FFT radix-2 iterativa (Cooley–Tukey) in-place su parte reale e immaginaria.
+/// Iterative radix-2 FFT (Cooley–Tukey), in place on real and imaginary parts.
 ///
-/// Scritta in Swift puro, senza Accelerate, così il core resta compilabile e
-/// testabile anche fuori da iOS (`swift test`). Per 1024 punti a ~190 frame/s
-/// il costo su iPhone è trascurabile.
+/// Written in pure Swift, without Accelerate, so the core can also be built and
+/// tested outside iOS (`swift test`). At 1024 points and ~190 frames/s the cost
+/// on an iPhone is negligible.
 struct FFT {
     let size: Int
     private let cosTable: [Float]
@@ -12,7 +12,7 @@ struct FFT {
     private let bitReversed: [Int]
 
     init(size: Int) {
-        precondition(size >= 2 && size & (size - 1) == 0, "La dimensione della FFT deve essere una potenza di 2")
+        precondition(size >= 2 && size & (size - 1) == 0, "FFT size must be a power of 2")
         self.size = size
         let levels = size.trailingZeroBitCount
 
@@ -40,7 +40,7 @@ struct FFT {
         bitReversed = rev
     }
 
-    /// Trasformata diretta: X[k] = Σ x[n]·e^(−2πi·kn/N), calcolata sul posto.
+    /// Forward transform: X[k] = Σ x[n]·e^(−2πi·kn/N), computed in place.
     func forward(real: inout [Float], imag: inout [Float]) {
         precondition(real.count == size && imag.count == size)
         let n = size

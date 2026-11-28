@@ -9,7 +9,7 @@ struct RootView: View {
 
         TabView(selection: $app.selectedTab) {
             ListenView()
-                .tabItem { Label("Ascolta", systemImage: "mic.fill") }
+                .tabItem { Label("Listen", systemImage: "mic.fill") }
                 .tag(AppTab.listen)
             TapView()
                 .tabItem { Label("Tap", systemImage: "hand.tap.fill") }
@@ -19,7 +19,7 @@ struct RootView: View {
                 .tag(AppTab.pitch)
         }
         .onChange(of: scenePhase) { _, phase in
-            // Senza modalità audio in background iOS fermerebbe comunque il microfono.
+            // Without a background audio mode iOS would stop the microphone anyway.
             if phase == .background { app.listen.stop() }
         }
     }

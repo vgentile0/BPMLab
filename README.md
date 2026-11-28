@@ -1,88 +1,80 @@
 # BPM Lab
 
-App iPhone (SwiftUI, iOS 17+) per DJ, con tre strumenti:
+iPhone app (SwiftUI, iOS 17+) for DJs, with three tools:
 
-| Scheda | Cosa fa |
+| Tab | What it does |
 |---|---|
-| **Ascolta** | Rileva i BPM della traccia in riproduzione dal microfono, con indicatore di affidabilità e di stabilità |
-| **Tap** | Calcola i BPM dai tocchi sul pad (con vibrazione e incertezza in ±BPM) |
-| **Pitch** | Simula il pitch fader di un giradischi (scala ±8 / ±10 / ±16 %) e calcola in tempo reale i BPM risultanti |
+| **Listen** | Detects the BPM of the track playing through the microphone, with confidence and stability indicators |
+| **Tap** | Calculates the BPM from taps on the pad (with haptics and uncertainty in ±BPM) |
+| **Pitch** | Simulates a turntable pitch fader (±8 / ±10 / ±16 % range) and shows the resulting BPM in real time |
 
-Da Ascolta e Tap un tasto manda il valore misurato al simulatore di pitch come "BPM originali".
+From Listen and Tap, a button sends the measured value to the pitch simulator as the "original BPM".
 
-## Installazione su iPhone
+## Installing on iPhone
 
-Serve un Mac con **Xcode 16 o successivo**.
+You need a Mac with Xcode and a free Apple Account: open `BPMLab.xcodeproj`, choose your Team under signing and press ▶ with the iPhone connected.
 
-1. Apri `BPMLab.xcodeproj`.
-2. Seleziona il target **BPMLab** › *Signing & Capabilities* › scegli il tuo **Team** (va bene anche un Apple ID gratuito).
-3. Se Xcode segnala che il Bundle Identifier è già in uso, cambia `it.vincenzo.bpmlab` con uno tuo.
-4. Collega l'iPhone, attiva *Impostazioni › Privacy e sicurezza › Modalità sviluppatore*, selezionalo come destinazione e premi **Run** (⌘R).
-5. Al primo avvio di Ascolta concedi l'accesso al microfono.
+👉 **Full step-by-step guide: [INSTALL.md](INSTALL.md)**
 
-Con un Apple ID gratuito l'app installata dura 7 giorni: poi basta rilanciarla da Xcode.
+## How microphone detection works
 
-In alternativa al progetto incluso: `brew install xcodegen && xcodegen generate` (usa `project.yml`).
+**In short:** the app looks for how often the "attacks" (kick, hi-hats) repeat in the music.
 
-## Come funziona il rilevamento dal microfono
+**In a bit more detail:**
 
-**In breve:** l'app cerca ogni quanto si ripetono gli "attacchi" (cassa, hi-hat) nella musica.
+1. **Onsets** – every ~5 ms it computes the spectrum (1024-sample FFT) and measures how much energy has increased since the previous instant (*log spectral flux*). The low band, where the kick lives, counts double.
+2. **Autocorrelation** – over a sliding 8 s window it compares the onset curve with a time-shifted copy of itself: the shift that matches best is the beat period.
+3. **Coarse estimate** – for each candidate BPM (0.1 steps) it sums the autocorrelation at ½, 1, 2, 3 and 4 periods and picks the best.
+4. **Fine estimate** – it finds the peaks at 1…32 periods, interpolates them with a parabola and derives the period by least squares. It's like measuring 32 beats instead of one: the error is divided by 32.
+5. **Stabilisation** – it shows the median of the last 5 reliable estimates; "Stable" appears when they agree within ±0.15 BPM.
 
-**Un po' più nel dettaglio:**
+On synthetic tests (house, techno, DnB, hip-hop, simulating microphone, reverb and crowd noise) the error is below 0.05 BPM after 4 seconds of listening and below 0.01 BPM with a full window (8 s). With real music in a club expect somewhat less precise values: that's what the stability indicator is for.
 
-1. **Onset** – ogni ~5 ms calcola lo spettro (FFT da 1024 campioni) e misura quanto è aumentata l'energia rispetto all'istante prima (*log spectral flux*). La banda bassa, dove sta la cassa, pesa il doppio.
-2. **Autocorrelazione** – su una finestra mobile di 8 s confronta la curva degli onset con sé stessa spostata nel tempo: lo spostamento che la fa combaciare meglio è il periodo del beat.
-3. **Stima grossolana** – per ogni BPM candidato (passo 0,1) somma l'autocorrelazione a ½, 1, 2, 3 e 4 periodi e sceglie il migliore.
-4. **Stima fine** – cerca i picchi a 1…32 periodi, li interpola con una parabola e ricava il periodo con i minimi quadrati. È come misurare 32 battute invece di una: l'errore si divide per 32.
-5. **Stabilizzazione** – mostra la mediana delle ultime 5 stime affidabili; "Stabile" quando coincidono entro ±0,15 BPM.
+### BPM range
 
-Sui test sintetici (house, techno, DnB, hip-hop, simulando microfono, riverbero e rumore di folla) l'errore è sotto 0,05 BPM dopo 4 secondi di ascolto e sotto 0,01 BPM a finestra piena (8 s). Con musica reale in un locale aspettati valori un po' meno precisi: per questo c'è l'indicatore di stabilità.
+Half and double tempo (87 or 174?) are mathematically indistinguishable, so you pick an octave:
 
-### Intervallo BPM
-
-Metà e doppio tempo (87 o 174?) sono matematicamente indistinguibili, quindi si sceglie un'ottava:
-
-| Intervallo | Generi tipici |
+| Range | Typical genres |
 |---|---|
-| 70–140 | downtempo, hip-hop lento, reggaeton |
-| **80–160** (predefinito) | house, tech house, techno, hip-hop, dubstep |
+| 70–140 | downtempo, slow hip-hop, reggaeton |
+| **80–160** (default) | house, tech house, techno, hip-hop, dubstep |
 | 90–180 | drum & bass, jungle, footwork |
-| 100–200 | hardcore, hardstyle veloce |
+| 100–200 | hardcore, fast hardstyle |
 
-### Consigli
+### Tips
 
-- Avvicina il telefono alla cassa, lontano dalle voci del pubblico.
-- Quando cambia traccia premi **Reset** per ripartire subito da zero.
-- La sessione audio non interrompe le altre app, quindi puoi provare anche con una traccia che suona dallo stesso iPhone.
+- Hold the phone close to the speaker, away from crowd voices.
+- When the track changes, press **Reset** to start again from scratch right away.
+- The audio session doesn't interrupt other apps, so you can also try it with a track playing on the same iPhone.
 
-## Simulatore di pitch
+## Pitch simulator
 
-- **BPM risultanti** = BPM originali × (1 + pitch / 100).
-- Il fader si trascina da qualunque punto (non salta); vicino allo zero c'è una tacca con vibrazione, la spia diventa verde come il quartz lock.
-- Tasti fini ±0,01 e ±0,1 % (tenendoli premuti si ripetono).
-- **BPM obiettivo**: inserisci i BPM a cui vuoi arrivare e l'app calcola il pitch necessario, passando a una scala più ampia se serve.
-- Mostra anche lo spostamento di tonalità in semitoni senza key lock.
-- Dall'icona ⚙︎ si inverte la direzione del fader (predefinito: + in basso, come sui Technics).
+- **Resulting BPM** = original BPM × (1 + pitch / 100).
+- The fader can be dragged from anywhere (it doesn't jump); near zero there is a detent with haptic feedback, and the indicator turns green like a quartz lock.
+- Fine buttons ±0.01 and ±0.1 % (hold to repeat).
+- **Target BPM**: enter the BPM you want to reach and the app calculates the pitch needed, switching to a wider range if necessary.
+- Also shows the key shift in semitones without key lock.
+- The ⚙︎ icon reverses the fader direction (default: + at the bottom, as on Technics decks).
 
-## Test
+## Tests
 
-Il core (FFT, rilevamento BPM, tap tempo, calcoli di pitch) è Swift puro, senza dipendenze da iOS:
+The core (FFT, BPM detection, tap tempo, pitch maths) is pure Swift with no iOS dependencies:
 
 ```bash
 swift test
 ```
 
-## Struttura
+## Structure
 
 ```
 BPMLab/
-├── App/            avvio, stato condiviso, tab bar
-├── Core/           algoritmi (testabili con swift test)
-├── Audio/          cattura microfono con AVAudioEngine
+├── App/            entry point, shared state, tab bar
+├── Core/           algorithms (testable with swift test)
+├── Audio/          microphone capture with AVAudioEngine
 ├── Features/
-│   ├── Listen/     scheda Ascolta
-│   ├── Tap/        scheda Tap
-│   └── Pitch/      scheda Pitch e fader
-└── UI/             tema e componenti comuni
-Tests/BPMCoreTests/ test con segnali sintetici
+│   ├── Listen/     Listen tab
+│   ├── Tap/        Tap tab
+│   └── Pitch/      Pitch tab and fader
+└── UI/             theme and shared components
+Tests/BPMCoreTests/ tests with synthetic signals
 ```

@@ -13,7 +13,7 @@ struct PitchView: View {
 
         NavigationStack {
             VStack(spacing: 14) {
-                Picker("Scala", selection: $model.range) {
+                Picker("Range", selection: $model.range) {
                     ForEach(PitchRange.allCases) { range in
                         Text(range.label).tag(range)
                     }
@@ -49,14 +49,14 @@ struct PitchView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Toggle("Più (+) in basso, stile Technics", isOn: $model.plusAtBottom)
+                        Toggle("Plus (+) at the bottom, Technics style", isOn: $model.plusAtBottom)
                     } label: {
                         Image(systemName: "gearshape")
                     }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button("Fine") { focus = nil }
+                    Button("Done") { focus = nil }
                 }
             }
         }
@@ -65,7 +65,7 @@ struct PitchView: View {
             if focus != .original { originalText = Format.compact(newValue) }
         }
         .onChange(of: originalText) { _, text in
-            // Aggiorna i risultati mentre si scrive.
+            // Update the results while typing.
             guard focus == .original, let value = Self.parse(text), value >= 1, value <= 400 else { return }
             app.pitch.originalBPM = value
         }
@@ -74,12 +74,12 @@ struct PitchView: View {
         }
     }
 
-    // MARK: - Pannelli
+    // MARK: - Panels
 
     private func resultPanel(_ model: PitchModel) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 2) {
-                caption("BPM RISULTANTI")
+                caption("RESULTING BPM")
                 Text(Format.number(model.resultingBPM, decimals: 2))
                     .font(Theme.readoutFont(50))
                     .lineLimit(1)
@@ -109,7 +109,7 @@ struct PitchView: View {
                     .foregroundStyle(model.pitch == 0 ? Theme.lock : Theme.led)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text("Tonalità \(Format.signed(model.semitones, decimals: 2)) semitoni senza key lock")
+                Text("Key \(Format.signed(model.semitones, decimals: 2)) semitones without key lock")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -120,7 +120,7 @@ struct PitchView: View {
     private func originalPanel(_ model: PitchModel) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 8) {
-                caption("BPM ORIGINALI")
+                caption("ORIGINAL BPM")
                 TextField("124", text: $originalText)
                     .keyboardType(.decimalPad)
                     .focused($focus, equals: .original)
@@ -148,16 +148,16 @@ struct PitchView: View {
     private func targetPanel(_ model: PitchModel) -> some View {
         Panel {
             VStack(alignment: .leading, spacing: 8) {
-                caption("BPM OBIETTIVO")
+                caption("TARGET BPM")
                 HStack(spacing: 8) {
-                    TextField("es. 126", text: $targetText)
+                    TextField("e.g. 126", text: $targetText)
                         .keyboardType(.decimalPad)
                         .focused($focus, equals: .target)
                         .font(Theme.readoutFont(22))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
-                    Button("Imposta") {
+                    Button("Set") {
                         if let target = Self.parse(targetText) {
                             model.match(target: target)
                             focus = nil
@@ -191,13 +191,13 @@ struct PitchView: View {
                     .foregroundStyle(model.pitch == 0 ? Theme.lock : .white)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Azzera pitch")
+            .accessibilityLabel("Reset pitch")
             nudgeButton("+0.01", delta: 0.01, model: model)
             nudgeButton("+0.1", delta: 0.1, model: model)
         }
     }
 
-    // MARK: - Elementi
+    // MARK: - Elements
 
     private func caption(_ text: String) -> some View {
         Text(text)
@@ -244,17 +244,17 @@ struct PitchView: View {
     private func targetInfo(_ model: PitchModel) -> TargetInfo? {
         guard let target = Self.parse(targetText), target > 0 else { return nil }
         let needed = PitchMath.pitchPercent(from: model.originalBPM, to: target)
-        let neededText = "Serve \(Format.signed(needed, decimals: 2)) %"
+        let neededText = "Needs \(Format.signed(needed, decimals: 2)) %"
         guard let fitting = PitchMath.smallestRange(containing: needed) else {
-            return TargetInfo(text: "\(neededText): oltre ±16%, non raggiungibile", color: Theme.led, fits: false)
+            return TargetInfo(text: "\(neededText): beyond ±16%, out of reach", color: Theme.led, fits: false)
         }
         if fitting.percent > model.range.percent {
-            return TargetInfo(text: "\(neededText): passa a \(fitting.label)", color: Theme.amber, fits: true)
+            return TargetInfo(text: "\(neededText): switch to \(fitting.label)", color: Theme.amber, fits: true)
         }
         return TargetInfo(text: neededText, color: .secondary, fits: true)
     }
 
-    /// Accetta sia la virgola sia il punto come separatore decimale.
+    /// Accepts both comma and dot as the decimal separator.
     static func parse(_ text: String) -> Double? {
         let cleaned = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
         guard let value = Double(cleaned), value.isFinite else { return nil }

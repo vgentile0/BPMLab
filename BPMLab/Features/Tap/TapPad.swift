@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// Superficie di tap in UIKit: usa il timestamp reale dell'evento touch
-/// (più preciso dell'istante in cui SwiftUI esegue il gesto) e fa il flash
-/// e la vibrazione senza passare dal ciclo di aggiornamento di SwiftUI.
+/// UIKit tap surface: uses the real touch event timestamp (more precise than
+/// the moment SwiftUI runs the gesture) and does the flash and haptic without
+/// going through SwiftUI's update cycle.
 struct TapPad: UIViewRepresentable {
     var flashColor: UIColor
     var onTap: (TimeInterval) -> Void
@@ -42,13 +42,13 @@ final class TapPadView: UIView {
         flashView.isUserInteractionEnabled = false
         addSubview(flashView)
         isAccessibilityElement = true
-        accessibilityLabel = "Pad tap tempo"
+        accessibilityLabel = "Tap tempo pad"
         accessibilityTraits = .allowsDirectInteraction
         haptic.prepare()
     }
 
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) non supportato")
+        fatalError("init(coder:) is not supported")
     }
 
     override func layoutSubviews() {
@@ -57,7 +57,7 @@ final class TapPadView: UIView {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // Più dita nello stesso evento contano come un solo tocco.
+        // Several fingers in the same event count as a single tap.
         guard let time = touches.map(\.timestamp).min() else { return }
         onTap?(time)
         haptic.impactOccurred()

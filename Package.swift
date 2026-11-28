@@ -1,5 +1,5 @@
 // swift-tools-version:5.9
-// Pacchetto usato solo per i test del core (`swift test`): l'app si apre da BPMLab.xcodeproj.
+// Package used only to test the core (`swift test`); open the app from BPMLab.xcodeproj.
 import PackageDescription
 
 let package = Package(

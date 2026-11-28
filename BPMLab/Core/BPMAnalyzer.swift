@@ -1,29 +1,29 @@
 import Foundation
 
-/// Stato della lettura BPM da mostrare in interfaccia.
+/// BPM reading state shown in the UI.
 struct BPMReading: Equatable, Sendable {
-    /// BPM stabilizzato (mediana delle ultime stime affidabili), nil se non c'è un ritmo chiaro.
+    /// Stabilised BPM (median of the latest reliable estimates), nil if there is no clear rhythm.
     var bpm: Double?
-    /// Ultima stima grezza affidabile.
+    /// Latest reliable raw estimate.
     var rawBPM: Double?
-    /// Affidabilità dell'ultima stima, 0...1.
+    /// Confidence of the latest estimate, 0...1.
     var confidence: Double
-    /// true quando le ultime stime coincidono entro ±0.15 BPM.
+    /// true when the latest estimates agree within ±0.15 BPM.
     var isStable: Bool
-    /// Secondi di audio attualmente nella finestra di analisi.
+    /// Seconds of audio currently in the analysis window.
     var bufferedSeconds: Double
-    /// Livello RMS recente (lineare, 0...1).
+    /// Recent RMS level (linear, 0...1).
     var level: Float
-    /// true se il segnale è troppo debole per essere analizzato.
+    /// true if the signal is too weak to be analysed.
     var isTooQuiet: Bool
 
     static let empty = BPMReading(bpm: nil, rawBPM: nil, confidence: 0, isStable: false,
                                   bufferedSeconds: 0, level: 0, isTooQuiet: false)
 }
 
-/// Analizzatore BPM in streaming: riceve blocchi di campioni mono e produce letture.
+/// Streaming BPM analyzer: takes blocks of mono samples and produces readings.
 ///
-/// Non è thread-safe: va usato sempre dalla stessa coda seriale.
+/// Not thread-safe: always use it from the same serial queue.
 final class BPMAnalyzer {
     static let windowSeconds = 8.0
     static let minimumSeconds = 3.0
@@ -31,7 +31,7 @@ final class BPMAnalyzer {
     static let confidenceThreshold = 0.4
     static let stableSpread = 0.15
     static let historySize = 5
-    /// ≈ −66 dBFS: sotto questa soglia media non si stima nulla.
+    /// ≈ −66 dBFS: below this average level nothing is estimated.
     static let silenceRMS: Float = 0.0005
 
     let sampleRate: Double

@@ -28,8 +28,8 @@ final class BPMAnalyzerTests: XCTestCase {
         for bpm in [118.0, 124.0, 126.5, 133.3] {
             let signal = TestSignals.fourOnTheFloor(bpm: bpm, seconds: 12)
             let reading = TestSignals.analyze(signal, sampleRate: 48_000, range: .standard)
-            XCTAssertEqual(reading.bpm ?? 0, bpm, accuracy: 0.05, "atteso \(bpm)")
-            XCTAssertTrue(reading.isStable, "lettura non stabile per \(bpm)")
+            XCTAssertEqual(reading.bpm ?? 0, bpm, accuracy: 0.05, "expected \(bpm)")
+            XCTAssertTrue(reading.isStable, "reading not stable for \(bpm)")
         }
     }
 

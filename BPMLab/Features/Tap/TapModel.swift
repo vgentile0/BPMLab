@@ -12,12 +12,12 @@ final class TapModel {
 
     var timeout: TimeInterval { tempo.timeout }
 
-    /// `time` è il timestamp dell'evento touch (secondi dall'avvio del sistema).
+    /// `time` is the touch event timestamp (seconds since system boot).
     func tap(at time: TimeInterval) {
         tempo.tap(at: time)
         tapCount = tempo.count
         lastTapTime = time
-        // Al primo tocco di una nuova misura resta visibile il valore precedente.
+        // On the first tap of a new measurement the previous value stays visible.
         if let value = tempo.bpm {
             bpm = value
             uncertainty = tempo.uncertainty
@@ -38,10 +38,10 @@ final class TapModel {
     }
 
     func statusText(now: TimeInterval) -> String {
-        if tapCount == 0 { return "Tocca il pad a tempo con la cassa" }
-        if isIdle(now: now) { return "Il prossimo tocco inizia una nuova misura" }
-        if tapCount == 1 { return "Continua a toccare…" }
-        var text = "\(tapCount) tocchi"
+        if tapCount == 0 { return "Tap the pad in time with the kick" }
+        if isIdle(now: now) { return "The next tap starts a new measurement" }
+        if tapCount == 1 { return "Keep tapping…" }
+        var text = "\(tapCount) taps"
         if let uncertainty { text += " · ±\(Format.number(uncertainty, decimals: 1)) BPM" }
         return text
     }

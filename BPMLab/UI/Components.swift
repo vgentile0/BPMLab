@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Grande display dei BPM.
+/// Large BPM display.
 struct BPMReadout: View {
     let value: Double?
     var decimals = 1
@@ -23,7 +23,7 @@ struct BPMReadout: View {
     }
 }
 
-/// Barra orizzontale 0...1 (affidabilità, livello).
+/// Horizontal 0...1 bar (confidence, level).
 struct MeterBar: View {
     let value: Double
     var tint: Color = Theme.led
@@ -43,7 +43,7 @@ struct MeterBar: View {
     }
 }
 
-/// Pannello con sfondo leggermente rialzato.
+/// Panel with a slightly raised background.
 struct Panel<Content: View>: View {
     @ViewBuilder var content: Content
 
@@ -56,7 +56,7 @@ struct Panel<Content: View>: View {
     }
 }
 
-/// Pulsante secondario a capsula.
+/// Secondary capsule-shaped button.
 struct PillButton: View {
     let title: String
     let systemImage: String
@@ -78,7 +78,7 @@ struct PillButton: View {
     }
 }
 
-/// Piccola etichetta di stato con pallino colorato.
+/// Small status label with a coloured dot.
 struct StatusChip: View {
     let text: String
     var color: Color = .secondary

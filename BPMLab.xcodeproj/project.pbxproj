@@ -86,10 +86,10 @@
 				};
 			};
 			buildConfigurationList = B1A0000000000000000000F1 /* Build configuration list for PBXProject "BPMLab" */;
-			developmentRegion = it;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				it,
+				en,
 				Base,
 			);
 			mainGroup = B1A0000000000000000000D1;
@@ -256,7 +256,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "BPM Lab";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "BPM Lab ascolta la musica dal microfono per calcolarne i BPM. L'audio non viene registrato né salvato.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "BPM Lab listens to music through the microphone to calculate its BPM. Audio is never recorded or stored.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -290,7 +290,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "BPM Lab";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "BPM Lab ascolta la musica dal microfono per calcolarne i BPM. L'audio non viene registrato né salvato.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "BPM Lab listens to music through the microphone to calculate its BPM. Audio is never recorded or stored.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

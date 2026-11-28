@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Pitch fader verticale stile giradischi.
+/// Turntable-style vertical pitch fader.
 ///
-/// Il trascinamento è relativo (si può partire da qualunque punto della corsa,
-/// il cursore non salta). Vicino allo zero c'è un piccolo "scatto" con
-/// vibrazione, come la tacca centrale dei fader analogici.
+/// Dragging is relative (you can start anywhere along the travel and the cap
+/// doesn't jump). Near zero there is a small haptic "click", like the centre
+/// detent of analogue faders.
 struct PitchFader: View {
     @Binding var pitch: Double
     let range: PitchRange
@@ -46,7 +46,7 @@ struct PitchFader: View {
         }
         .accessibilityElement()
         .accessibilityLabel("Pitch")
-        .accessibilityValue("\(Format.signed(pitch, decimals: 2)) percento")
+        .accessibilityValue("\(Format.signed(pitch, decimals: 2)) percent")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: pitch = PitchMath.clamp(pitch + 0.1, to: range)
@@ -56,7 +56,7 @@ struct PitchFader: View {
         }
     }
 
-    /// Posizione verticale del centro del cursore (0 = in alto).
+    /// Vertical position of the cap centre (0 = top).
     private func capCenter(travel: CGFloat) -> CGFloat {
         let normalized = pitch / range.percent          // −1 … +1
         let t = plusAtBottom ? (normalized + 1) / 2 : (1 - normalized) / 2
@@ -71,14 +71,14 @@ struct PitchFader: View {
                 let direction: Double = plusAtBottom ? 1 : -1
                 let delta = Double(value.translation.height / travel) * 2 * range.percent * direction
                 var newPitch = PitchMath.clamp(origin + delta, to: range)
-                if abs(newPitch) < range.percent * 0.012 { newPitch = 0 }   // tacca centrale
+                if abs(newPitch) < range.percent * 0.012 { newPitch = 0 }   // centre detent
                 pitch = (newPitch * 100).rounded() / 100
             }
             .onEnded { _ in dragOrigin = nil }
     }
 }
 
-/// Tacche ed etichette della scala.
+/// Scale ticks and labels.
 private struct FaderScale: View {
     let range: PitchRange
     let plusAtBottom: Bool
@@ -116,7 +116,7 @@ private struct FaderScale: View {
     }
 }
 
-/// Cursore del fader, con la riga centrale come sui giradischi.
+/// Fader cap, with the centre line found on turntables.
 private struct FaderCap: View {
     let isAtZero: Bool
 

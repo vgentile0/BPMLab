@@ -22,7 +22,7 @@ final class PitchModel {
         storedPlusAtBottom = defaults.object(forKey: Keys.plusAtBottom) as? Bool ?? true
     }
 
-    /// BPM originali della traccia (1...400).
+    /// Original BPM of the track (1...400).
     var originalBPM: Double {
         get { storedOriginal }
         set {
@@ -31,7 +31,7 @@ final class PitchModel {
         }
     }
 
-    /// Pitch in percento, sempre dentro la scala scelta.
+    /// Pitch in percent, always within the selected range.
     var pitch: Double {
         get { storedPitch }
         set { storedPitch = PitchMath.clamp(newValue, to: storedRange) }
@@ -46,7 +46,7 @@ final class PitchModel {
         }
     }
 
-    /// Come sui Technics: muovendo il fader verso di sé (in basso) il disco accelera.
+    /// As on Technics decks: moving the fader towards you (down) speeds the record up.
     var plusAtBottom: Bool {
         get { storedPlusAtBottom }
         set {
@@ -67,8 +67,8 @@ final class PitchModel {
         pitch = 0
     }
 
-    /// Imposta il pitch per raggiungere `target`, allargando la scala se serve.
-    /// Restituisce false se nemmeno ±16% basta.
+    /// Sets the pitch to reach `target`, widening the range if needed.
+    /// Returns false if even ±16% is not enough.
     @discardableResult
     func match(target: Double) -> Bool {
         let needed = PitchMath.pitchPercent(from: originalBPM, to: target)

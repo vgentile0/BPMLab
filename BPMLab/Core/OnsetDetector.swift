@@ -1,23 +1,23 @@
 import Foundation
 
-/// Un frame della funzione di onset: quanto "attacco" c'è e il livello RMS.
+/// One frame of the onset function: how much "attack" there is, plus the RMS level.
 struct OnsetFrame: Equatable {
     var strength: Float
     var rms: Float
 }
 
-/// Rilevatore di onset in streaming basato sul *log spectral flux*.
+/// Streaming onset detector based on *log spectral flux*.
 ///
-/// Per ogni frame (Hann, 1024 campioni, hop 256) calcola lo spettro, lo comprime
-/// con log(1 + C·|X|) e somma solo gli aumenti di energia rispetto al frame
-/// precedente. La banda bassa (cassa) pesa il doppio: nella musica elettronica
-/// è il riferimento più affidabile del beat.
+/// For each frame (Hann, 1024 samples, hop 256) it computes the spectrum,
+/// compresses it with log(1 + C·|X|) and sums only the energy increases relative
+/// to the previous frame. The low band (kick drum) counts double: in electronic
+/// music it is the most reliable reference for the beat.
 struct OnsetDetector {
     let sampleRate: Double
     let frameSize: Int
     let hopSize: Int
 
-    /// Frame di onset al secondo (es. 48000/256 = 187.5 Hz).
+    /// Onset frames per second (e.g. 48000/256 = 187.5 Hz).
     var onsetRate: Double { sampleRate / Double(hopSize) }
 
     private let fft: FFT
@@ -58,7 +58,7 @@ struct OnsetDetector {
         previous.removeAll()
     }
 
-    /// Accoda campioni mono (qualsiasi lunghezza) e restituisce i frame completati.
+    /// Queues mono samples (any length) and returns the completed frames.
     mutating func process(_ samples: [Float]) -> [OnsetFrame] {
         fifo.append(contentsOf: samples)
         var frames: [OnsetFrame] = []

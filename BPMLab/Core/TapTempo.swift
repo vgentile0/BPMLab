@@ -1,28 +1,28 @@
 import Foundation
 
-/// Tap tempo con regressione lineare sui tempi dei tocchi.
+/// Tap tempo using linear regression on the tap times.
 ///
-/// Invece di fare la media degli intervalli, adatta una retta t = t₀ + i·T ai
-/// tocchi: il periodo T è la pendenza. Così un singolo tocco in anticipo o in
-/// ritardo pesa poco e la stima migliora a ogni tocco.
+/// Instead of averaging the intervals, it fits a line t = t₀ + i·T to the taps:
+/// the period T is the slope. A single early or late tap therefore has little
+/// weight, and the estimate improves with every tap.
 struct TapTempo {
-    /// Dopo questa pausa il tocco successivo inizia una nuova misura.
+    /// After this pause the next tap starts a new measurement.
     var timeout: TimeInterval = 2.0
-    /// Quanti tocchi recenti usare al massimo.
+    /// Maximum number of recent taps to use.
     var maxTaps = 32
-    /// Un intervallo che si scosta più di così dal periodo corrente riavvia la misura.
+    /// An interval that deviates from the current period by more than this restarts the measurement.
     var outlierTolerance = 0.35
 
     private(set) var taps: [TimeInterval] = []
 
     var count: Int { taps.count }
 
-    /// Registra un tocco. Restituisce true se è iniziata una nuova misura.
+    /// Registers a tap. Returns true if a new measurement has started.
     @discardableResult
     mutating func tap(at time: TimeInterval) -> Bool {
         if let last = taps.last {
             let interval = time - last
-            if interval < 0.06 { return false }          // doppio tocco accidentale
+            if interval < 0.06 { return false }          // accidental double touch
             if interval > timeout {
                 taps = [time]
                 return true
@@ -41,7 +41,7 @@ struct TapTempo {
         taps.removeAll()
     }
 
-    /// Periodo in secondi (pendenza della retta dei minimi quadrati).
+    /// Period in seconds (slope of the least-squares line).
     var period: Double? {
         let n = taps.count
         guard n >= 2 else { return nil }
@@ -63,7 +63,7 @@ struct TapTempo {
         return 60 / period
     }
 
-    /// Errore standard della stima in BPM (servono almeno 3 tocchi).
+    /// Standard error of the estimate in BPM (needs at least 3 taps).
     var uncertainty: Double? {
         let n = taps.count
         guard n >= 3, let slope = period else { return nil }

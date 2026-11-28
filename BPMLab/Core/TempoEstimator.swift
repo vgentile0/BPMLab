@@ -1,9 +1,9 @@
 import Foundation
 
-/// Intervallo di ricerca dei BPM: sempre un'ottava esatta (lower ... 2·lower).
+/// BPM search range: always exactly one octave (lower ... 2·lower).
 ///
-/// Un'ottava evita l'ambiguità metà/doppio tempo: 87 e 174 non possono stare
-/// entrambi nello stesso intervallo, quindi è il DJ a dire "che genere è".
+/// One octave removes the half/double-tempo ambiguity: 87 and 174 cannot both
+/// fall in the same range, so the DJ tells the app "what genre this is".
 struct TempoRange: Hashable, Identifiable {
     let lower: Double
     var upper: Double { lower * 2 }
@@ -11,27 +11,27 @@ struct TempoRange: Hashable, Identifiable {
     var label: String { "\(Int(lower))–\(Int(upper))" }
 
     static let presets: [TempoRange] = [70, 80, 90, 100].map { TempoRange(lower: $0) }
-    /// 80–160: copre house, tech house, techno, hip-hop e dubstep.
+    /// 80–160: covers house, tech house, techno, hip-hop and dubstep.
     static let standard = TempoRange(lower: 80)
 }
 
 struct TempoEstimate: Equatable {
     var bpm: Double
-    /// Autocorrelazione normalizzata al picco (0 = nessun ritmo, 1 = periodico perfetto).
+    /// Peak-normalised autocorrelation (0 = no rhythm, 1 = perfectly periodic).
     var confidence: Double
-    /// Quanti multipli del periodo hanno contribuito alla stima fine.
+    /// How many period multiples contributed to the fine estimate.
     var peakCount: Int
 }
 
-/// Stima del tempo da una finestra della funzione di onset.
+/// Tempo estimation from a window of the onset function.
 ///
-/// 1. Toglie la media locale e smussa la curva degli onset.
-/// 2. Ne calcola l'autocorrelazione.
-/// 3. Stima grossolana: per ogni BPM candidato somma l'autocorrelazione a
-///    ½, 1, 2, 3, 4 periodi (somma armonica) e sceglie il massimo.
-/// 4. Stima fine: trova con interpolazione parabolica i picchi a 1…32 periodi
-///    e ricava il periodo con i minimi quadrati. Più il multiplo è alto, più la
-///    precisione migliora: si arriva a pochi centesimi di BPM.
+/// 1. Removes the local mean and smooths the onset curve.
+/// 2. Computes its autocorrelation.
+/// 3. Coarse estimate: for each candidate BPM, sums the autocorrelation at
+///    ½, 1, 2, 3 and 4 periods (harmonic sum) and picks the maximum.
+/// 4. Fine estimate: finds the peaks at 1…32 periods with parabolic
+///    interpolation and derives the period by least squares. The higher the
+///    multiple, the better the precision: it gets down to a few hundredths of a BPM.
 enum TempoEstimator {
     static func estimate(
         onsets: [Float],
@@ -88,8 +88,8 @@ enum TempoEstimator {
         return TempoEstimate(bpm: bpm, confidence: min(1, max(0, bestScore)), peakCount: used)
     }
 
-    /// Onset → curva centrata: sottrae la media mobile (~0.25 s), raddrizza,
-    /// smussa con una gaussiana a 7 punti e toglie la media globale.
+    /// Onsets → centred curve: subtracts the moving average (~0.25 s), rectifies,
+    /// smooths with a 7-point Gaussian and removes the global mean.
     static func prepare(_ onsets: [Float], rate: Double) -> [Double] {
         let n = onsets.count
         var cumulative = [Double](repeating: 0, count: n + 1)
@@ -126,7 +126,7 @@ enum TempoEstimator {
         return k.map { $0 / total }
     }()
 
-    /// Autocorrelazione non polarizzata: r[τ] = Σ e[i]·e[i+τ] / (n − τ).
+    /// Unbiased autocorrelation: r[τ] = Σ e[i]·e[i+τ] / (n − τ).
     static func autocorrelation(_ e: [Double], maxLag: Int) -> [Double] {
         let n = e.count
         var r = [Double](repeating: 0, count: maxLag)
@@ -141,9 +141,9 @@ enum TempoEstimator {
         return r
     }
 
-    /// Affina il periodo (in frame) cercando i picchi dell'autocorrelazione
-    /// vicino a m·τ per m = 1…maxMultiple. Ogni picco è interpolato con una
-    /// parabola; il periodo è la retta dei minimi quadrati pesata sull'altezza.
+    /// Refines the period (in frames) by looking for autocorrelation peaks near
+    /// m·τ for m = 1…maxMultiple. Each peak is interpolated with a parabola; the
+    /// period is the slope of a least-squares line weighted by peak height.
     static func refinePeriod(_ r: [Double], initial tau: Double, maxMultiple: Int = 32) -> (period: Double, used: Int) {
         let lagCount = r.count
         var numerator = 0.0

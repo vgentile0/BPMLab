@@ -31,10 +31,10 @@ struct TapView: View {
                         Image(systemName: "hand.tap.fill")
                             .font(.system(size: 44, weight: .semibold))
                             .foregroundStyle(Theme.led)
-                        Text("TOCCA A TEMPO")
+                        Text("TAP IN TIME")
                             .font(.system(.headline, design: .rounded).weight(.heavy))
                             .tracking(2)
-                        Text("anche con più dita")
+                        Text("multiple fingers work too")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -50,7 +50,7 @@ struct TapView: View {
                     PillButton(title: "Reset", systemImage: "arrow.counterclockwise") {
                         model.reset()
                     }
-                    PillButton(title: "Usa nel Pitch", systemImage: "slider.vertical.3", tint: Theme.amber) {
+                    PillButton(title: "Send to Pitch", systemImage: "slider.vertical.3", tint: Theme.amber) {
                         if let bpm = model.bpm { app.sendToPitch(bpm) }
                     }
                     .disabled(model.bpm == nil)

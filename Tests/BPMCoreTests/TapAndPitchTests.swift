@@ -32,7 +32,7 @@ final class TapTempoTests: XCTestCase {
     func testTempoChangeRestarts() {
         var tempo = TapTempo()
         for i in 0..<4 { tempo.tap(at: Double(i) * 0.5) }   // 120
-        tempo.tap(at: 1.5 + 0.3)                           // intervallo molto più corto
+        tempo.tap(at: 1.5 + 0.3)                           // much shorter interval
         XCTAssertEqual(tempo.count, 2)
         XCTAssertEqual(tempo.bpm ?? 0, 200, accuracy: 1e-6)
     }

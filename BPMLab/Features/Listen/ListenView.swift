@@ -15,7 +15,7 @@ struct ListenView: View {
                     .animation(.snappy, value: displayedBPM)
 
                 if let raw = model.reading.rawBPM, model.isListening {
-                    Text("grezzo \(Format.number(raw, decimals: 2))")
+                    Text("raw \(Format.number(raw, decimals: 2))")
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(.tertiary)
                 }
@@ -24,19 +24,19 @@ struct ListenView: View {
 
                 Panel {
                     VStack(alignment: .leading, spacing: 10) {
-                        meterRow(title: "Affidabilità", value: model.isListening ? model.reading.confidence : 0,
+                        meterRow(title: "Confidence", value: model.isListening ? model.reading.confidence : 0,
                                  tint: model.reading.confidence >= BPMAnalyzer.confidenceThreshold ? Theme.lock : Theme.amber)
-                        meterRow(title: "Livello", value: levelValue, tint: Theme.led)
+                        meterRow(title: "Level", value: levelValue, tint: Theme.led)
                     }
                 }
 
                 Spacer(minLength: 8)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Intervallo BPM")
+                    Text("BPM range")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    Picker("Intervallo BPM", selection: $model.range) {
+                    Picker("BPM range", selection: $model.range) {
                         ForEach(TempoRange.presets) { range in
                             Text(range.label).tag(range)
                         }
@@ -45,7 +45,7 @@ struct ListenView: View {
                 }
 
                 if model.state == .denied {
-                    PillButton(title: "Apri Impostazioni", systemImage: "gear", tint: Theme.led) {
+                    PillButton(title: "Open Settings", systemImage: "gear", tint: Theme.led) {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             UIApplication.shared.open(url)
                         }
@@ -68,7 +68,7 @@ struct ListenView: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.background)
-            .navigationTitle("Ascolta")
+            .navigationTitle("Listen")
             .navigationBarTitleDisplayMode(.inline)
         }
     }
@@ -87,7 +87,7 @@ struct ListenView: View {
         return model.lastBPM == nil ? .white.opacity(0.35) : .white.opacity(0.7)
     }
 
-    /// RMS lineare → scala in dB da −60 a 0.
+    /// Linear RMS → dB scale from −60 to 0.
     private var levelValue: Double {
         let level = Double(app.listen.reading.level)
         guard level > 0 else { return 0 }
@@ -105,7 +105,7 @@ struct ListenView: View {
     }
 }
 
-/// Grande pulsante rotondo per avviare/fermare l'ascolto.
+/// Large round button to start/stop listening.
 struct MicButton: View {
     let isListening: Bool
     let action: () -> Void
@@ -126,7 +126,7 @@ struct MicButton: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isListening ? "Ferma ascolto" : "Avvia ascolto")
+        .accessibilityLabel(isListening ? "Stop listening" : "Start listening")
         .sensoryFeedback(.impact(weight: .medium), trigger: isListening)
     }
 }

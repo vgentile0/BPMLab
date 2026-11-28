@@ -1,10 +1,10 @@
-# Alternativa al progetto incluso: `brew install xcodegen && xcodegen generate`
+# Alternative to the bundled project: `brew install xcodegen && xcodegen generate`
 name: BPMLab
 options:
   bundleIdPrefix: it.vincenzo
   deploymentTarget:
     iOS: "17.0"
-  developmentLanguage: it
+  developmentLanguage: en
 targets:
   BPMLab:
     type: application
@@ -22,7 +22,7 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: BPM Lab
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
-        INFOPLIST_KEY_NSMicrophoneUsageDescription: "BPM Lab ascolta la musica dal microfono per calcolarne i BPM. L'audio non viene registrato né salvato."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "BPM Lab listens to music through the microphone to calculate its BPM. Audio is never recorded or stored."
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIStatusBarStyle: UIStatusBarStyleLightContent

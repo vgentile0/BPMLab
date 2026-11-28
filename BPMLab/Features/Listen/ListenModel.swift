@@ -13,13 +13,13 @@ final class ListenModel {
 
     private(set) var state: State = .idle
     private(set) var reading = BPMReading.empty
-    /// Ultimo BPM affidabile: resta visibile anche dopo lo stop.
+    /// Last reliable BPM: stays visible after stopping.
     private(set) var lastBPM: Double?
     private(set) var lastWasStable = false
 
     private var storedRange: TempoRange
 
-    /// Intervallo di ricerca (un'ottava). Cambiarlo azzera la misura corrente.
+    /// Search range (one octave). Changing it resets the current measurement.
     var range: TempoRange {
         get { storedRange }
         set {
@@ -78,7 +78,7 @@ final class ListenModel {
         didStop()
     }
 
-    /// Ricomincia l'analisi da zero (es. quando cambia traccia).
+    /// Restarts the analysis from scratch (e.g. when the track changes).
     func reset() {
         listener.reset()
         reading = .empty
@@ -101,22 +101,22 @@ final class ListenModel {
         }
     }
 
-    /// Testo di stato sotto al display.
+    /// Status text below the display.
     var statusText: String {
         switch state {
         case .denied:
-            return "Accesso al microfono negato"
+            return "Microphone access denied"
         case .failed(let message):
             return message
         case .idle:
-            return lastBPM == nil ? "Premi il microfono e avvicinati alla musica" : "Ultima misura"
+            return lastBPM == nil ? "Tap the mic and get close to the music" : "Last reading"
         case .listening:
-            if reading.isTooQuiet { return "Segnale troppo basso" }
+            if reading.isTooQuiet { return "Signal too low" }
             if reading.bufferedSeconds < BPMAnalyzer.minimumSeconds {
-                return "Ascolto… \(Int(reading.bufferedSeconds.rounded(.down)))/\(Int(BPMAnalyzer.minimumSeconds)) s"
+                return "Listening… \(Int(reading.bufferedSeconds.rounded(.down)))/\(Int(BPMAnalyzer.minimumSeconds)) s"
             }
-            if reading.bpm == nil { return "Ritmo non chiaro" }
-            return reading.isStable ? "Stabile" : "Sto affinando…"
+            if reading.bpm == nil { return "No clear beat" }
+            return reading.isStable ? "Stable" : "Refining…"
         }
     }
 
