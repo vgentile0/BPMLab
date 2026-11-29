@@ -60,7 +60,10 @@ struct PitchView: View {
                 }
             }
         }
-        .onAppear { originalText = Format.compact(app.pitch.originalBPM) }
+        .onAppear {
+            originalText = Format.compact(app.pitch.originalBPM)
+            targetText = app.pitch.target.map(Format.compact) ?? ""
+        }
         .onChange(of: app.pitch.originalBPM) { _, newValue in
             if focus != .original { originalText = Format.compact(newValue) }
         }
@@ -69,8 +72,18 @@ struct PitchView: View {
             guard focus == .original, let value = Self.parse(text), value >= 1, value <= 400 else { return }
             app.pitch.originalBPM = value
         }
+        .onChange(of: targetText) { _, text in
+            // The fader follows the target while typing: no button to press.
+            guard focus == .target else { return }
+            app.pitch.target = Self.parse(text)
+        }
+        .onChange(of: app.pitch.target) { _, newTarget in
+            // Touching the fader or the fine buttons ends target mode.
+            if newTarget == nil && focus != .target { targetText = "" }
+        }
         .onChange(of: focus) { _, newFocus in
             if newFocus != .original { originalText = Format.compact(app.pitch.originalBPM) }
+            if newFocus != .target && app.pitch.target == nil { targetText = "" }
         }
     }
 
@@ -157,15 +170,18 @@ struct PitchView: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 10))
-                    Button("Set") {
-                        if let target = Self.parse(targetText) {
-                            model.match(target: target)
-                            focus = nil
+                    if !targetText.isEmpty {
+                        Button {
+                            targetText = ""
+                            model.target = nil
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear target")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Theme.led)
-                    .disabled(targetInfo(model) == nil || targetInfo(model)?.fits == false)
                 }
                 if let info = targetInfo(model) {
                     Text(info.text)
@@ -238,20 +254,18 @@ struct PitchView: View {
     private struct TargetInfo {
         let text: String
         let color: Color
-        let fits: Bool
     }
 
     private func targetInfo(_ model: PitchModel) -> TargetInfo? {
-        guard let target = Self.parse(targetText), target > 0 else { return nil }
-        let needed = PitchMath.pitchPercent(from: model.originalBPM, to: target)
-        let neededText = "Needs \(Format.signed(needed, decimals: 2)) %"
+        guard let needed = model.pitchNeededForTarget else { return nil }
+        let neededText = "\(Format.signed(needed, decimals: 2)) %"
         guard let fitting = PitchMath.smallestRange(containing: needed) else {
-            return TargetInfo(text: "\(neededText): beyond ±16%, out of reach", color: Theme.led, fits: false)
+            return TargetInfo(text: "Needs \(neededText): beyond ±16%, out of reach", color: Theme.led)
         }
         if fitting.percent > model.range.percent {
-            return TargetInfo(text: "\(neededText): switch to \(fitting.label)", color: Theme.amber, fits: true)
+            return TargetInfo(text: "Needs \(neededText): switch to \(fitting.label)", color: Theme.amber)
         }
-        return TargetInfo(text: neededText, color: .secondary, fits: true)
+        return TargetInfo(text: "On target · pitch \(neededText)", color: Theme.lock)
     }
 
     /// Accepts both comma and dot as the decimal separator.

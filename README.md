@@ -52,7 +52,8 @@ Half and double tempo (87 or 174?) are mathematically indistinguishable, so you 
 - **Resulting BPM** = original BPM × (1 + pitch / 100).
 - The fader can be dragged from anywhere (it doesn't jump); near zero there is a detent with haptic feedback, and the indicator turns green like a quartz lock.
 - Fine buttons ±0.01 and ±0.1 % (hold to repeat).
-- **Target BPM**: enter the BPM you want to reach and the app calculates the pitch needed, switching to a wider range if necessary.
+- **Target BPM**: type the BPM you want to reach and the fader moves there as you type, switching to a wider range if necessary. Changing the original BPM keeps you on target; touching the fader or the fine buttons leaves target mode.
+- **Original BPM** updates the result live while you type, too.
 - Also shows the key shift in semitones without key lock.
 - The ⚙︎ icon reverses the fader direction (default: + at the bottom, as on Technics decks).
 
